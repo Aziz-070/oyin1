@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>XO - Tic Tac Toe</title>
+    
+    <!-- Asosiy ekran uchun -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23333'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle' fill='%23ff9500'%3EXO%3C/text%3E%3C/svg%3E">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1a1a2e">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            width: 100%;
+            max-width: 400px;
+            border-radius: 40px;
+            padding: 25px 20px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .header h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 5px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+        
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .score-card {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 15px 5px;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .score-card.x-card {
+            background: linear-gradient(135deg, #ff6b6b, #ee5253);
+        }
+        
+        .score-card.o-card {
+            background: linear-gradient(135deg, #48dbfb, #0abde3);
+        }
+        
+        .score-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            line-height: 1;
+        }
+        
+        .turn-indicator {
+            background: #f0f0f0;
+            border-radius: 60px;
+            padding: 15px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .turn-text {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .turn-x {
+            color: #ff6b6b;
+        }
+        
+        .turn-o {
+            color: #48dbfb;
+        }
+        
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 12px;
+            border-radius: 30px;
+            margin-bottom: 25px;
+            aspect-ratio: 1/1;
+        }
+        
+        .cell {
+            background: white;
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4rem;
+            font-weight: bold;
+            cursor: pointer;
+            aspect-ratio: 1/1;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.1);
+        }
+        
+        .cell:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.1);
+        }
+        
+        .cell.x {
+            color: #ff6b6b;
+        }
+        
+        .cell.o {
+            color: #48dbfb;
+        }
+        
+        .cell.win {
+            background: linear-gradient(135deg, #ffd700, #ffa500);
+            color: white;
+            animation: win 0.5s ease infinite alternate;
+        }
+        
+        @keyframes win {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+        
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        
+        .control-btn {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 18px 10px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #5a3d7c;
+            transition: all 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .control-btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+        
+        .control-btn.reset {
+            background: linear-gradient(135deg, #ff6b6b, #ee5253);
+            box-shadow: 0 5px 0 #c0392b;
+        }
+        
+        .mode-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            background: #f0f0f0;
+            border: none;
+            padding: 15px 5px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 5px 0 #5a3d7c;
+            transform: translateY(-2px);
+        }
+        
+        .mode-btn:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+        
+        .footer {
+            text-align: center;
+            color: #999;
+            font-size: 0.8rem;
+            margin-top: 20px;
+        }
+        
+        /* Kichik ekranlar uchun */
+        @media (max-width: 350px) {
+            .cell {
+                font-size: 3rem;
+            }
+            
+            .header h1 {
+                font-size: 2.5rem;
+            }
+        }
+        
+        /* Overlay */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        .overlay.show {
+            display: flex;
+        }
+        
+        .overlay-content {
+            background: white;
+            padding: 35px 25px;
+            border-radius: 40px;
+            text-align: center;
+            max-width: 350px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        .overlay-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #ffd700, #ffa500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .overlay-content p {
+            font-size: 1.3rem;
+            color: #666;
+            margin-bottom: 25px;
+        }
+        
+        .overlay-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #5a3d7c;
+            width: 100%;
+        }
+        
+        .overlay-btn:active {
+            transform: translateY(5px);
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>XO GAME</h1>
+            <p>Tic Tac Toe</p>
+        </div>
+        
+        <div class="mode-selector">
+            <button class="mode-btn active" id="pvpBtn">👥 2 o'yinchi</button>
+            <button class="mode-btn" id="pvcBtn">🤖 Kompyuter</button>
+        </div>
+        
+        <div class="score-board">
+            <div class="score-card x-card">
+                <div class="score-label">X o'yinchi</div>
+                <div class="score-value" id="xScore">0</div>
+            </div>
+            <div class="score-card">
+                <div class="score-label">Durang</div>
+                <div class="score-value" id="drawScore">0</div>
+            </div>
+            <div class="score-card o-card">
+                <div class="score-label">O o'yinchi</div>
+                <div class="score-value" id="oScore">0</div>
+            </div>
+        </div>
+        
+        <div class="turn-indicator" id="turnIndicator">
+            <div class="turn-text">
+                <span>Navbat:</span>
+                <span id="turnX" class="turn-x" style="display: inline;">X</span>
+                <span id="turnO" class="turn-o" style="display: none;">O</span>
+            </div>
+        </div>
+        
+        <div class="board" id="board">
+            <!-- Hujayralar JS orqali yaratiladi -->
+        </div>
+        
+        <div class="controls">
+            <button class="control-btn" id="resetBtn">
+                <span>🔄</span> Yangi o'yin
+            </button>
+            <button class="control-btn reset" id="resetScoreBtn">
+                <span>📊</span> Hisobni tozalash
+            </button>
+        </div>
+        
+        <div class="footer">
+            Telefon uchun XO o'yini
+        </div>
+    </div>
+    
+    <div class="overlay" id="gameOverlay">
+        <div class="overlay-content">
+            <h2 id="overlayTitle">O'yin tugadi!</h2>
+            <p id="overlayMessage">X yutdi! 🎉</p>
+            <button class="overlay-btn" id="overlayBtn">Yangi o'yin</button>
+        </div>
+    </div>
+
+    <script>
+        // O'yin holati
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = 'X';
+        let gameActive = true;
+        let gameMode = 'pvp'; // 'pvp' yoki 'pvc'
+        
+        // Hisob
+        let xWins = 0;
+        let oWins = 0;
+        let draws = 0;
+        
+        // DOM elementlar
+        const boardElement = document.getElementById('board');
+        const turnIndicator = document.getElementById('turnIndicator');
+        const turnX = document.getElementById('turnX');
+        const turnO = document.getElementById('turnO');
+        const xScoreEl = document.getElementById('xScore');
+        const oScoreEl = document.getElementById('oScore');
+        const drawScoreEl = document.getElementById('drawScore');
+        
+        const pvpBtn = document.getElementById('pvpBtn');
+        const pvcBtn = document.getElementById('pvcBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const resetScoreBtn = document.getElementById('resetScoreBtn');
+        
+        const overlay = document.getElementById('gameOverlay');
+        const overlayTitle = document.getElementById('overlayTitle');
+        const overlayMessage = document.getElementById('overlayMessage');
+        const overlayBtn = document.getElementById('overlayBtn');
+        
+        // Board yaratish
+        function createBoard() {
+            boardElement.innerHTML = '';
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.dataset.index = i;
+                cell.textContent = board[i];
+                if (board[i] === 'X') cell.classList.add('x');
+                if (board[i] === 'O') cell.classList.add('o');
+                cell.addEventListener('click', () => handleCellClick(i));
+                boardElement.appendChild(cell);
+            }
+        }
+        
+        // Hujayra bosilganda
+        function handleCellClick(index) {
+            if (!gameActive) return;
+            if (board[index] !== '') return;
+            
+            // Agar kompyuter bilan o'ynalsa va kompyuterning navbati bo'lsa
+            if (gameMode === 'pvc' && currentPlayer === 'O') return;
+            
+            makeMove(index);
+        }
+        
+        // Harakat qilish
+        function makeMove(index) {
+            board[index] = currentPlayer;
+            
+            // Hujayrani yangilash
+            const cells = document.querySelectorAll('.cell');
+            cells[index].textContent = currentPlayer;
+            cells[index].classList.add(currentPlayer.toLowerCase());
+            
+            // Yutishni tekshirish
+            const winInfo = checkWinner();
+            if (winInfo.winner) {
+                gameActive = false;
+                highlightWinners(winInfo.combination);
+                
+                if (winInfo.winner === 'X') {
+                    xWins++;
+                    showOverlay('X yutdi! 🎉', 'Tabriklaymiz!');
+                } else if (winInfo.winner === 'O') {
+                    oWins++;
+                    showOverlay('O yutdi! 🎉', 'Tabriklaymiz!');
+                }
+                
+                updateScores();
+                return;
+            }
+            
+            // Durangni tekshirish
+            if (!board.includes('')) {
+                gameActive = false;
+                draws++;
+                showOverlay('Durang! 🤝', 'Yana bir o\'yin?');
+                updateScores();
+                return;
+            }
+            
+            // O'yinchini almashtirish
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            updateTurnIndicator();
+            
+            // Agar kompyuter bilan o'ynalsa va kompyuterning navbati bo'lsa
+            if (gameMode === 'pvc' && currentPlayer === 'O' && gameActive) {
+                setTimeout(() => computerMove(), 500);
+            }
+        }
+        
+        // Kompyuter harakati
+        function computerMove() {
+            if (!gameActive) return;
+            
+            // Bo'sh hujayralarni topish
+            let emptyCells = [];
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === '') emptyCells.push(i);
+            }
+            
+            if (emptyCells.length > 0) {
+                // 70% optimal harakat, 30% tasodifiy
+                if (Math.random() < 0.7) {
+                    // Optimal harakat - yutish yoki bloklash
+                    let move = getBestMove();
+                    if (move !== -1) {
+                        makeMove(move);
+                        return;
+                    }
+                }
+                
+                // Tasodifiy harakat
+                const randomIndex = Math.floor(Math.random() * emptyCells.length);
+                makeMove(emptyCells[randomIndex]);
+            }
+        }
+        
+        // Eng yaxshi harakatni topish
+        function getBestMove() {
+            // Kompyuter (O) yutishi mumkin bo'lgan joy
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === '') {
+                    board[i] = 'O';
+                    if (checkWinner().winner === 'O') {
+                        board[i] = '';
+                        return i;
+                    }
+                    board[i] = '';
+                }
+            }
+            
+            // X ni bloklash
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === '') {
+                    board[i] = 'X';
+                    if (checkWinner().winner === 'X') {
+                        board[i] = '';
+                        return i;
+                    }
+                    board[i] = '';
+                }
+            }
+            
+            // Markaz
+            if (board[4] === '') return 4;
+            
+            // Burchaklar
+            const corners = [0, 2, 6, 8];
+            for (let corner of corners) {
+                if (board[corner] === '') return corner;
+            }
+            
+            return -1;
+        }
+        
+        // Yutishni tekshirish
+        function checkWinner() {
+            const winPatterns = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // qatorlar
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // ustunlar
+                [0, 4, 8], [2, 4, 6] // diagonallar
+            ];
+            
+            for (let pattern of winPatterns) {
+                const [a, b, c] = pattern;
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    return {
+                        winner: board[a],
+                        combination: pattern
+                    };
+                }
+            }
+            
+            return { winner: null, combination: [] };
+        }
+        
+        // Yutuq chiziqlarini ajratib ko'rsatish
+        function highlightWinners(combination) {
+            const cells = document.querySelectorAll('.cell');
+            combination.forEach(index => {
+                cells[index].classList.add('win');
+            });
+        }
+        
+        // Navbat indikatorini yangilash
+        function updateTurnIndicator() {
+            if (currentPlayer === 'X') {
+                turnX.style.display = 'inline';
+                turnO.style.display = 'none';
+            } else {
+                turnX.style.display = 'none';
+                turnO.style.display = 'inline';
+            }
+        }
+        
+        // Hisobni yangilash
+        function updateScores() {
+            xScoreEl.textContent = xWins;
+            oScoreEl.textContent = oWins;
+            drawScoreEl.textContent = draws;
+            
+            // LocalStorage ga saqlash
+            localStorage.setItem('xo_xWins', xWins);
+            localStorage.setItem('xo_oWins', oWins);
+            localStorage.setItem('xo_draws', draws);
+        }
+        
+        // Hisobni yuklash
+        function loadScores() {
+            xWins = parseInt(localStorage.getItem('xo_xWins')) || 0;
+            oWins = parseInt(localStorage.getItem('xo_oWins')) || 0;
+            draws = parseInt(localStorage.getItem('xo_draws')) || 0;
+            updateScores();
+        }
+        
+        // Overlay ko'rsatish
+        function showOverlay(message, title) {
+            overlayMessage.textContent = message;
+            overlayTitle.textContent = title;
+            overlay.classList.add('show');
+        }
+        
+        // O'yinni qayta boshlash
+        function resetGame() {
+            board = ['', '', '', '', '', '', '', '', ''];
+            currentPlayer = 'X';
+            gameActive = true;
+            
+            createBoard();
+            updateTurnIndicator();
+            overlay.classList.remove('show');
+        }
+        
+        // To'liq reset (hisob bilan)
+        function resetAll() {
+            resetGame();
+            xWins = 0;
+            oWins = 0;
+            draws = 0;
+            updateScores();
+        }
+        
+        // O'yin rejimini o'zgartirish
+        pvpBtn.addEventListener('click', () => {
+            gameMode = 'pvp';
+            pvpBtn.classList.add('active');
+            pvcBtn.classList.remove('active');
+            resetGame();
+        });
+        
+        pvcBtn.addEventListener('click', () => {
+            gameMode = 'pvc';
+            pvpBtn.classList.remove('active');
+            pvcBtn.classList.add('active');
+            resetGame();
+        });
+        
+        // Tugmalar
+        resetBtn.addEventListener('click', resetGame);
+        resetScoreBtn.addEventListener('click', resetAll);
+        overlayBtn.addEventListener('click', resetGame);
+        
+        // Boshlash
+        createBoard();
+        loadScores();
+        updateTurnIndicator();
+    </script>
+</body>
+</html>
